@@ -161,7 +161,8 @@ HORAS_POR_CALCULO_APOSENTADORIA = 2.5  # Custo de oportunidade: 2.5h economizada
 HORAS_POR_CALCULO_PREVIDENCIARIO = {
     "simulador_previdenciario_rrc_dispatcher_creation": 24.04,
     "simulador_previdenciario_retirement_salary_calculation": 1.75,
-    "simulador_previdenciario_special_benefit_calculation": 1.64
+    "simulador_previdenciario_special_benefit_calculation": 1.64,
+    "simulador_previdenciario_best_retirement_salary_calculation": 0.5
 }
 HORAS_POR_CALCULO = 2.5     # Custo de oportunidade padrão mantido por compatibilidade
 VALOR_HORA_TECNICA = 99.91  # Custo da hora técnica/pericial estabelecido no modelo da JFAL
@@ -466,6 +467,7 @@ def process_dataframe(data: List[Dict[str, Any]]) -> pd.DataFrame:
     # 1. simulador_previdenciario_rrc_dispatcher_creation (24.04h)
     # 2. simulador_previdenciario_retirement_salary_calculation (1.75h)
     # 3. simulador_previdenciario_special_benefit_calculation (1.64h)
+    # 4. simulador_previdenciario_best_retirement_salary_calculation (0.5h)
     mask_aposentadoria = (df["applicationName"] == "simulador_aposentadoria")
     mask_previdenciario = (
         (df["applicationName"] == "simulador_previdenciario") &
@@ -481,6 +483,7 @@ def process_dataframe(data: List[Dict[str, Any]]) -> pd.DataFrame:
             "simulador_previdenciario_rrc_dispatcher_creation": "RRC",
             "simulador_previdenciario_retirement_salary_calculation": "Salário de Aposentadoria",
             "simulador_previdenciario_special_benefit_calculation": "Benefício Especial",
+            "simulador_previdenciario_best_retirement_salary_calculation": "Melhor Valor da Aposentadoria",
             "simulador_previdenciario_rrc_jfal_creation": "Criação de RRC (JFAL)",
             "simulador_previdenciario_rrc_creation": "Criação de RRC (Geral)"
         }
@@ -862,10 +865,11 @@ if is_previdenciario:
     task_colors_map = {
         "RRC": "#0284c7",
         "Salário de Aposentadoria": "#10b981",
-        "Benefício Especial": "#f59e0b"
+        "Benefício Especial": "#f59e0b",
+        "Melhor Valor da Aposentadoria": "#8b5cf6"
     }
 
-    prev_tasks = ["RRC", "Salário de Aposentadoria", "Benefício Especial"]
+    prev_tasks = ["RRC", "Salário de Aposentadoria", "Benefício Especial", "Melhor Valor da Aposentadoria"]
     cols_tasks = st.columns(len(prev_tasks))
 
     for idx, t_name in enumerate(prev_tasks):
@@ -986,7 +990,7 @@ if is_previdenciario:
             "smooth": True,
             "data": vals,
             "itemStyle": {"color": task_colors_map.get(t, "#38bdf8")},
-            "lineStyle": {"width": 2.5}
+            "lineStyle": {"color": task_colors_map.get(t, "#38bdf8"), "width": 2.5}
         })
 
     line_tasks_opts = {
